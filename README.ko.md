@@ -217,6 +217,7 @@ agy mcp add awx -- uvx --from awx-mcp==1.1.0 awx-mcp \
 | `AWX_MCP_TOOLS` | `--tools`를 생략한 `custom` | | normal 카탈로그의 개별 도구 선택.<br>쉼표로 구분한 이름. |
 | `AWX_MCP_TOOLSETS` | | 로컬, 중앙 서버 | 서버에 등록할 모듈 범위.<br>기본 `all` 또는 쉼표로 구분한 모듈 이름. |
 | `AWX_MCP_READ_ONLY` | | 사용 가능 | 서버의 쓰기 도구를 제거하거나 프록시 세션을 좁힘.<br>`true` 또는 `false`. 읽기 프리셋을 선택하지 않으면 기본 `false`. |
+| `AWX_MCP_ALLOWED_JOB_TEMPLATE_IDS` | | 로컬, 중앙 서버 | 일반 Job의 실행과 재실행을 지정한 Job Template으로 제한.<br>예 `12,48`, 쉼표로 구분한 양의 ID 목록. |
 | `AWX_MCP_HOST` | | 중앙 서버 | 서버 수신 주소.<br>기본 `127.0.0.1`. |
 | `AWX_MCP_PORT` | | 중앙 서버 | 서버 수신 포트.<br>기본 `8000`. |
 | `AWX_MCP_STATELESS_HTTP` | | 중앙 서버 | Replica용 무상태 Streamable HTTP 설정.<br>`true` 또는 `false`. 기본 `false`. |

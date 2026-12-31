@@ -217,6 +217,7 @@ agy mcp add awx -- uvx --from awx-mcp==1.1.0 awx-mcp \
 | `AWX_MCP_TOOLS` | `--tools` を省略した `custom` | | normal カタログ内の個別ツールを選択します。<br>名前をカンマ区切りで指定します。 |
 | `AWX_MCP_TOOLSETS` | | ローカル、中央サーバー | サーバーに登録するモジュールを絞ります。<br>既定は `all`。モジュール名をカンマ区切りで指定できます。 |
 | `AWX_MCP_READ_ONLY` | | 任意 | サーバーの書き込みツールを除外するか、プロキシセッションを絞ります。<br>`true` または `false`。読み取りプリセットを選ばない場合は `false` が既定。 |
+| `AWX_MCP_ALLOWED_JOB_TEMPLATE_IDS` | | ローカル、中央サーバー | 通常ジョブの起動と再起動を指定したジョブテンプレートに制限します。<br>例 `12,48`。カンマ区切りの正の ID を指定します。 |
 | `AWX_MCP_HOST` | | 中央サーバー | 共有サーバーの待受アドレス。<br>既定は `127.0.0.1`。 |
 | `AWX_MCP_PORT` | | 中央サーバー | 共有サーバーの待受ポート。<br>既定は `8000`。 |
 | `AWX_MCP_STATELESS_HTTP` | | 中央サーバー | レプリカ用のステートレス Streamable HTTP。<br>`true` または `false`。既定は `false`。 |

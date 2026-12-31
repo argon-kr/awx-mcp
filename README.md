@@ -217,6 +217,7 @@ Set environment variables on the process that uses them. Add a personal token in
 | `AWX_MCP_TOOLS` | `custom` without `--tools` | | Selects individual tools from the normal catalog.<br>Comma-separated names. |
 | `AWX_MCP_TOOLSETS` | | Local, central | Limits tools by module on the server.<br>`all` by default, or comma-separated module names. |
 | `AWX_MCP_READ_ONLY` | | Yes | Removes server writes or restricts the caller's proxy session.<br>`true` or `false`, default `false` without a read preset. |
+| `AWX_MCP_ALLOWED_JOB_TEMPLATE_IDS` | | Local, central | Limits regular job launches and relaunches to these Job Templates.<br>Example `12,48`, a comma-separated list of positive IDs. |
 | `AWX_MCP_HOST` | | Central | Bind address for the shared server.<br>Default `127.0.0.1`. |
 | `AWX_MCP_PORT` | | Central | Listen port for the shared server.<br>Default `8000`. |
 | `AWX_MCP_STATELESS_HTTP` | | Central | Enables stateless Streamable HTTP for replicas.<br>`true` or `false`, default `false`. |
