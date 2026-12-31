@@ -18,6 +18,8 @@ independently of the tested AWX version (see [Versioning](#versioning)).
   installation checks. No release, image, or Registry entry has been published
   by this preparation.
 - Explicit `--stdio` and `--version` CLI options.
+- Job and workflow job lists accept timezone-aware creation time bounds,
+  with AWX filtering results before pagination.
 - `--toolsets` / `AWX_MCP_TOOLSETS` selection and a `--read-only` CLI flag for
   local and central servers. Proxy mode rejects toolset subsets rather than
   implying that a local subset can restrict the remote server.
