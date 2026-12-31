@@ -57,6 +57,7 @@ The GIF shows actual MCP `list_jobs(status="failed")` and `get_job_stdout(job_id
 - [Configuration](#configuration)
 - [Credential Management (opt-in)](#credential-management-opt-in)
 - [MCP Client Integration](#mcp-client-integration)
+  - [For User](#for-user)
 - [Usage Examples](#usage-examples)
 - [Resources and runbook prompts](#resources-and-runbook-prompts)
 - [Tools](#tools)
@@ -284,6 +285,52 @@ Form-mode elicitation is not spec-compliant for sensitive data per the MCP speci
 ---
 
 ## MCP Client Integration
+
+### For User
+
+Use the `normal` preset for everyday job and workflow operations. Set
+`ANSIBLE_BASE_URL` and `ANSIBLE_TOKEN` in the shell that starts your client.
+Both examples pass those variables to the MCP server without storing the token
+in the client configuration.
+
+For Read access:
+
+```bash
+export AWX_MCP_ACCESS=read
+```
+
+For Write access, use a write-scoped AWX token and set:
+
+```bash
+export AWX_MCP_ACCESS=write
+```
+
+Start or restart the client from that shell after changing modes. Write mode
+adds the normal preset's job and workflow launch, cancel, and relaunch tools.
+AWX applies the token scope and resource permissions to each operation.
+If you previously set `AWX_MCP_READ_ONLY=true`, unset that override before
+starting a Write session.
+
+#### Claude Code
+
+```bash
+claude mcp add --scope project awx-normal \
+  -e 'ANSIBLE_BASE_URL=${ANSIBLE_BASE_URL}' \
+  -e 'ANSIBLE_TOKEN=${ANSIBLE_TOKEN}' \
+  -e 'AWX_MCP_ACCESS=${AWX_MCP_ACCESS}' \
+  -- uvx --from git+https://github.com/lycorp-jp/awx-mcp awx-mcp --preset normal
+```
+
+#### Codex
+
+Add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.awx_normal]
+command = "uvx"
+args = ["--from", "git+https://github.com/lycorp-jp/awx-mcp", "awx-mcp", "--preset", "normal"]
+env_vars = ["ANSIBLE_BASE_URL", "ANSIBLE_TOKEN", "AWX_MCP_ACCESS"]
+```
 
 ### Claude Desktop
 
