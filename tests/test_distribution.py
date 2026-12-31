@@ -145,6 +145,26 @@ def test_prepare_semver_release_and_extract_only_its_notes(tmp_path, version):
     assert json.loads((root / "output/server.json").read_text())["version"] == version
 
 
+def test_fork_release_generates_notes_without_upstream_oci_metadata(tmp_path):
+    root = release_fixture(tmp_path, "1.1.0")
+    (root / "server.json").unlink()
+    result = prepare(root, "v1.1.0", "argon-kr/awx-mcp")
+    assert result.returncode == 0, result.stderr
+    output = root / "output"
+    assert sorted(path.name for path in output.iterdir()) == ["release-notes.md"]
+    assert (output / "release-notes.md").read_text().startswith("## [1.1.0]")
+
+
+def test_fork_release_rejects_a_different_pypi_project(tmp_path):
+    root = release_fixture(tmp_path, "1.1.0")
+    metadata = root / "pyproject.toml"
+    metadata.write_text(metadata.read_text().replace('"awx-mcp"', '"another-project"'))
+    result = prepare(root, "v1.1.0", "argon-kr/awx-mcp")
+    assert result.returncode == 1
+    assert "The PyPI distribution name must be awx-mcp." in result.stderr
+    assert not (root / "output").exists()
+
+
 @pytest.mark.parametrize(
     "tag",
     ["v1.0.0.1", "v01.0.0", "v1.00.0", "v1.0.00", "v1.0", "v1.0.0-rc.1"],

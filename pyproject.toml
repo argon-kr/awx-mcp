@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "awx-mcp"
-version = "1.0.0"
-description = "MCP server for AWX/Ansible Tower — 145 tools (141 default + 4 opt-in) for REST API v2"
+version = "1.1.0"
+description = "MCP server and client proxy for AWX REST API v2 with 145 tools"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
@@ -50,11 +50,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/lycorp-jp/awx-mcp"
-Repository = "https://github.com/lycorp-jp/awx-mcp"
-Documentation = "https://github.com/lycorp-jp/awx-mcp#readme"
+Homepage = "https://github.com/argon-kr/awx-mcp"
+Repository = "https://github.com/argon-kr/awx-mcp"
+Documentation = "https://github.com/argon-kr/awx-mcp#readme"
 "Bug Tracker" = "https://github.com/lycorp-jp/awx-mcp/issues"
-Changelog = "https://github.com/lycorp-jp/awx-mcp/blob/main/CHANGELOG.md"
+Changelog = "https://github.com/argon-kr/awx-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 awx-mcp = "awx_mcp:main"
