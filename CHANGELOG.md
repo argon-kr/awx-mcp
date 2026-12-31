@@ -9,6 +9,9 @@ independently of the tested AWX version (see [Versioning](#versioning)).
 ## [Unreleased]
 
 ### Added
+- Source-reviewed AWX 24.6.1 role presets use the AWX UI values `normal`,
+  `auditor`, and `administrator`. Presets support read and write access modes
+  and verify privileged roles through AWX before exposing capabilities.
 - A read-only job failure summary combines status, failed event references,
   and a bounded stdout excerpt. Missing evidence is marked in the response.
 - Read-only job diagnostics can filter failed events before pagination and

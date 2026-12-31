@@ -22,14 +22,26 @@ from tests.test_integration_passthrough import HOST, REPO, _free_port, _stop, _w
 
 
 @pytest.fixture(scope="module")
-def central_fixture():
+def central_fixture(request):
     captured = []
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def do_GET(self):  # noqa: N802
             captured.append((self.path, self.headers.get("Authorization")))
             status = 403 if self.path == "/api/v2/jobs/403/" else 200
-            if status == 403:
+            if self.path == "/api/v2/me/":
+                body = json.dumps(
+                    {
+                        "results": [
+                            {
+                                "is_superuser": self.headers.get("Authorization")
+                                == "Bearer FIXTURE-ADMIN",
+                                "is_system_auditor": False,
+                            }
+                        ]
+                    }
+                ).encode()
+            elif status == 403:
                 body = json.dumps({"detail": "Fixture permission denied"}).encode()
             else:
                 body = json.dumps({"id": 42, "name": "fixture"}).encode()
@@ -53,6 +65,8 @@ def central_fixture():
         "ANSIBLE_TOKEN": "SERVER-MUST-NOT-LEAK",
         "AWX_MCP_READ_ONLY": "true",
     }
+    if preset := getattr(request, "param", None):
+        env["AWX_MCP_PRESET"] = preset
     central = subprocess.Popen(
         [
             sys.executable,
@@ -114,6 +128,34 @@ def test_central_resources_use_each_requests_token_and_never_static_fallback(
         ("/api/v2/jobs/42/", "Bearer CALLER-A"),
         ("/api/v2/inventories/42/", "Bearer CALLER-B"),
         ("/api/v2/jobs/403/", "Bearer CALLER-C"),
+    ]
+
+
+@pytest.mark.parametrize("central_fixture", ["administrator"], indirect=True)
+def test_central_admin_preset_rechecks_role_for_each_mcp_request(central_fixture):
+    central_url, _, captured = central_fixture
+
+    async def run():
+        async with httpx2.AsyncClient(
+            headers={"Authorization": "Bearer FIXTURE-ADMIN"}
+        ) as client:
+            async with streamable_http_client(central_url, http_client=client) as io:
+                async with ClientSession(*io) as session:
+                    await session.initialize()
+                    tools = (await session.list_tools()).tools
+                    assert len(tools) == 70
+                    assert all(tool.annotations.read_only_hint for tool in tools)
+                    client.headers["Authorization"] = "Bearer FIXTURE-USER"
+                    with pytest.raises(MCPError, match="not eligible"):
+                        await session.call_tool("get_job", {"job_id": 42})
+                    with pytest.raises(MCPError, match="not eligible"):
+                        await session.read_resource("awx://jobs/42")
+
+    anyio.run(run)
+    assert captured == [
+        ("/api/v2/me/", "Bearer FIXTURE-ADMIN"),
+        ("/api/v2/me/", "Bearer FIXTURE-USER"),
+        ("/api/v2/me/", "Bearer FIXTURE-USER"),
     ]
 
 
