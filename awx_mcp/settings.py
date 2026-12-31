@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlparse
 
+from .presets import ACCESS_MODES, PRESET_NAMES
+
 
 @dataclass(frozen=True)
 class EnvSpec:
@@ -63,6 +65,15 @@ ENV_VARS: tuple[EnvSpec, ...] = (
         None,
         "Comma-separated tool modules, or all.",
         "toolsets",
+    ),
+    EnvSpec(
+        "AWX_MCP_PRESET",
+        "preset",
+        None,
+        "AWX role preset (normal, auditor, administrator).",
+    ),
+    EnvSpec(
+        "AWX_MCP_ACCESS", "access", None, "Role preset access: read (default) or write."
     ),
     EnvSpec("AWX_MCP_HOST", "host", "127.0.0.1", "Central server bind address."),
     EnvSpec("AWX_MCP_PORT", "port", 8000, "Central server bind port.", "int"),
@@ -184,6 +195,8 @@ class Settings:
     enable_credential_management: bool = _DEFAULTS["enable_credential_management"]
     read_only: bool = _DEFAULTS["read_only"]
     toolsets: tuple[str, ...] | None = _DEFAULTS["toolsets"]
+    preset: str | None = _DEFAULTS["preset"]
+    access: str | None = _DEFAULTS["access"]
     host: str = _DEFAULTS["host"]
     port: int = _DEFAULTS["port"]
     stateless_http: bool = _DEFAULTS["stateless_http"]
@@ -219,6 +232,18 @@ class Settings:
             raise ValueError("auth_mode must be static or passthrough.")
         if self.transport not in {"stdio", "sse", "streamable-http", "proxy"}:
             raise ValueError("Unknown transport.")
+        if self.preset is not None and self.preset not in PRESET_NAMES:
+            raise ValueError(
+                "AWX_MCP_PRESET must be normal, auditor, or administrator."
+            )
+        if self.access is not None and self.access not in ACCESS_MODES:
+            raise ValueError("AWX_MCP_ACCESS must be read or write.")
+        if self.access is not None and self.preset is None:
+            object.__setattr__(self, "preset", "normal")
+        if self.preset == "auditor" and self.access == "write":
+            raise ValueError("The auditor preset supports read access only.")
+        if self.preset is not None and self.access != "write":
+            object.__setattr__(self, "read_only", True)
 
     @classmethod
     def from_env(
@@ -262,6 +287,10 @@ class Settings:
                 raise ValueError(
                     "--toolsets/AWX_MCP_TOOLSETS is not supported with --remote. "
                     "Configure toolsets on the central --serve server."
+                )
+            if self.preset is not None:
+                raise ValueError(
+                    "Configure --preset/--access on the central --serve server."
                 )
             return
         if not self.base_url:
