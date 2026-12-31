@@ -29,6 +29,8 @@ def failed_job_triage(job_id: str) -> str:
     """Investigate one failed playbook job using status, logs and host results."""
     job_id_value = _parse_id(job_id)
     return f"""Triage AWX job_id={job_id_value} using read checks:
+Start with get_job_failure_summary(job_id={job_id_value}) for bounded failure
+evidence. Use the following checks for context or missing details:
 1. Call get_job(job_id={job_id_value}). Record status, timing, template and
    inventory references. Distinguish failed, error and canceled states.
 2. Call get_job_stdout(job_id={job_id_value}, format="txt", tail_lines=100) and

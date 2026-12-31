@@ -189,6 +189,65 @@ def _read_stdout_tail(
 
 
 @read_tool
+def get_job_failure_summary(job_id: int) -> str:
+    """Summarize a regular AWX job's status and bounded failure evidence.
+
+    Returns up to ten failed events in execution order and up to 100 lines
+    of stdout. Output includes event IDs, tasks, and hosts so the caller
+    can check the evidence. Failed event counts refer to the AWX filter
+    across the job, and unavailable data is marked explicitly.
+
+    Args:
+        job_id: AWX regular playbook job ID.
+    """
+    unavailable: list[str] = []
+    page: dict[str, Any] = {}
+    stdout = None
+    with get_ansible_client() as client:
+        job = client.request("GET", f"/api/v2/jobs/{job_id}/")
+        try:
+            page = handle_pagination(
+                client,
+                f"/api/v2/jobs/{job_id}/job_events/",
+                {"failed": "true", "limit": 10, "order_by": "counter"},
+                with_meta=True,
+            )
+            if page.get("partial"):
+                unavailable.append("remaining_failed_events")
+        except AnsibleAPIError:
+            unavailable.append("failed_events")
+        try:
+            stdout = _read_stdout_tail(client, job_id, 100)["content"]
+        except AnsibleAPIError:
+            unavailable.append("stdout")
+
+    failed_events = [
+        {
+            "event_id": event.get("id"),
+            "event": event.get("event"),
+            "task": event.get("task"),
+            "host": event.get("host_name"),
+        }
+        for event in page.get("results", [])
+    ]
+    count = page.get("count")
+    return to_json(
+        {
+            "job_id": job_id,
+            "status": job.get("status"),
+            "failed_event_count": count,
+            "failed_events": failed_events,
+            "failed_events_truncated": count > len(failed_events)
+            if count is not None
+            else None,
+            "stdout_tail": stdout[-8192:] if stdout is not None else None,
+            "stdout_tail_truncated": len(stdout) > 8192 if stdout is not None else None,
+            "unavailable": unavailable,
+        }
+    )
+
+
+@read_tool
 def get_job_host_summaries(job_id: int, limit: int = 20, offset: int = 0) -> str:
     """Get AWX per-host result summaries for a regular playbook job.
 

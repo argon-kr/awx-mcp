@@ -9,6 +9,8 @@ independently of the tested AWX version (see [Versioning](#versioning)).
 ## [Unreleased]
 
 ### Added
+- A read-only job failure summary combines status, failed event references,
+  and a bounded stdout excerpt. Missing evidence is marked in the response.
 - Read-only job diagnostics can filter failed events before pagination and
   request a bounded stdout tail. The failed-job runbook uses both first.
 - Five read-only MCP resource templates and three operational runbook prompts,
