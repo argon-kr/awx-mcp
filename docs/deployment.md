@@ -128,6 +128,20 @@ and server read-only mode narrow the selected preset. A proxy inherits the
 central server's preset. Configure separate central endpoints to offer a choice
 of presets to remote clients.
 
+### Custom tool selection
+
+Choose exact tool names from the normal preset. Read is the default, and
+`--access write` enables selected write tools within the caller's AWX permissions.
+The central server's tool and access limits still apply when using the proxy.
+
+```bash
+awx-mcp --preset custom --tools list_jobs,get_job_stdout
+awx-mcp --remote https://awx-mcp.example.com/mcp --preset custom --tools list_jobs,get_job_stdout
+```
+
+Use `AWX_MCP_TOOLS` instead of `--tools` to configure the comma-separated list
+through the environment. A custom proxy exposes only its selected tools.
+
 - AWX permission dispatch and role-specific access checks. <https://github.com/ansible/awx/blob/24.6.1/awx/api/permissions.py> <https://github.com/ansible/awx/blob/24.6.1/awx/main/access.py>
 - AWX API routes and method implementations. <https://github.com/ansible/awx/tree/24.6.1/awx/api/urls> <https://github.com/ansible/awx/tree/24.6.1/awx/api/views>
 

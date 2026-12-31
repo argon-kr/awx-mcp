@@ -87,13 +87,18 @@ def main():
         help="AWX role preset (env: AWX_MCP_PRESET).",
     )
     parser.add_argument(
+        "--tools",
+        metavar="NAMES",
+        help="Comma-separated tool names for the custom preset (env: AWX_MCP_TOOLS).",
+    )
+    parser.add_argument(
         "--access",
         choices=ACCESS_MODES,
         help="Role preset access (env: AWX_MCP_ACCESS). Defaults to read for a preset.",
     )
     args = parser.parse_args()
 
-    from .settings import Settings, parse_toolsets
+    from .settings import Settings, parse_tools, parse_toolsets
 
     overrides = {}
     for field in ("host", "port", "preset", "access"):
@@ -104,6 +109,8 @@ def main():
     try:
         if args.toolsets is not None:
             overrides["toolsets"] = parse_toolsets(args.toolsets)
+        if args.tools is not None:
+            overrides["tools"] = parse_tools(args.tools)
         settings = Settings.from_env(overrides=overrides)
         settings = replace(settings, read_only=settings.read_only or args.read_only)
     except ValueError as exc:

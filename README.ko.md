@@ -243,8 +243,9 @@ AWX UI에서 미리 생성한 토큰을 사용합니다. 토큰은 AWX 정책에
 | `AWX_HTTP_TIMEOUT_READ` | `90` | AWX API 요청 하나의 읽기 timeout(초). 느린 AWX 에서 큰 `get_job_stdout` / `get_job_events` 호출이 timeout 나면 늘린다. |
 | `AWX_MCP_ENABLE_CREDENTIAL_MANAGEMENT` | `false` | Form mode elicitation으로 민감 데이터를 수집하는 자격 증명/사용자 쓰기 도구 4개의 활성화 여부. [Credential Management (opt-in)](#credential-management-opt-in) 섹션 참조. |
 | `AWX_MCP_TOOLSETS` | `all` | 도구 모듈 이름을 쉼표로 구분합니다. `--toolsets`가 우선합니다. `--serve`에서는 서버 전체에 적용하며, `--remote`에서는 일부 toolset 선택을 거부합니다. |
-| `AWX_MCP_PRESET` | 미설정 | 로컬 또는 중앙 서버의 AWX 역할 프리셋(`normal`, `auditor`, `administrator`). `--preset`이 우선합니다. |
+| `AWX_MCP_PRESET` | 미설정 | AWX 역할 프리셋(`normal`, `custom`, `auditor`, `administrator`). `--preset`이 우선합니다. 로컬 또는 중앙 서버에서 설정하며, 프록시는 `custom`으로 노출 범위를 줄일 수 있습니다. |
 | `AWX_MCP_ACCESS` | 미설정 | 프리셋의 접근 모드(기본 `read`, 지원하는 역할에서는 `write`). `--access`가 우선합니다. 접근 모드만 지정하면 `normal` 프리셋을 사용합니다. |
+| `AWX_MCP_TOOLS` | 미설정 | normal 프리셋에서 고른 Tool 이름을 쉼표로 구분합니다. custom 프리셋을 사용하며 `--tools`가 우선합니다. |
 | `AWX_MCP_READ_ONLY` | `false` | 읽기 전용 모드. `--serve` 중앙 서버에서 `true`로 설정하면 모든 쓰기/파괴적 도구가 전역적으로 등록 해제됩니다(사용자가 다시 켤 수 없음). `--remote` 프록시 모드에서 `true`는 해당 사용자의 세션에만 적용됩니다(프록시가 `X-AWX-Read-Only`를 전송하고, 서버는 그 호출자의 쓰기 호출만 거부합니다). 어드바이저리 성격의 자기 제한이며 - [배포 모드](docs/deployment.ko.md) 참조. |
 | `AWX_MCP_REMOTE_URL` | 미설정 | 프록시 모드용 중앙 서버 URL(`--remote <URL>`과 동등하며, 플래그가 우선합니다). |
 | `AWX_MCP_HOST` | `127.0.0.1` | `--serve` 서버의 바인드 호스트. `--host`로 오버라이드됩니다. |

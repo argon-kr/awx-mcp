@@ -9,6 +9,9 @@ independently of the tested AWX version (see [Versioning](#versioning)).
 ## [Unreleased]
 
 ### Added
+- A custom preset selects individual tools from the normal role catalog in
+  stdio, central server, and proxy modes. Client configuration examples are
+  grouped into collapsible blocks in the README.
 - Source-reviewed AWX 24.6.1 role presets use the AWX UI values `normal`,
   `auditor`, and `administrator`. Presets support read and write access modes
   and verify privileged roles through AWX before exposing capabilities.

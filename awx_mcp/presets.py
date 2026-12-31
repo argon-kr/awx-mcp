@@ -1,8 +1,19 @@
 # SPDX-License-Identifier: Apache-2.0
 """Tool catalogs reviewed against the AWX 24.6.1 URL and permission classes."""
 
-PRESET_NAMES = ("normal", "auditor", "administrator")
+PRESET_NAMES = ("normal", "custom", "auditor", "administrator")
 ACCESS_MODES = ("read", "write")
+
+NORMAL_WRITE_TOOLS = frozenset(
+    {
+        "launch_job",
+        "cancel_job",
+        "relaunch_job",
+        "launch_workflow",
+        "cancel_workflow_job",
+        "relaunch_workflow_job",
+    }
+)
 
 # Explicit allowlist: newly registered tools require an AWX API review before
 # they appear in any preset. See docs/deployment.md#awx-role-presets.
@@ -79,14 +90,13 @@ _AWX_24_6_1_TOOLS = frozenset(
 
 # Day-to-day reads and launches of existing templates. AWX checks the
 # authenticated account's object-specific read, execute and cancel permissions.
-_NORMAL_TOOLS = frozenset(
-    """
+_NORMAL_TOOLS = (
+    frozenset(
+        """
     list_jobs get_job get_job_events get_job_stdout
     get_job_host_summaries
-    launch_job cancel_job relaunch_job
     list_workflow_jobs get_workflow_job list_workflow_job_nodes
     list_workflow_approvals get_workflow_approval
-    launch_workflow cancel_workflow_job relaunch_workflow_job
     list_job_templates get_job_template get_job_template_survey
     list_workflow_templates get_workflow_template get_workflow_template_survey
     list_workflow_template_nodes get_workflow_template_node
@@ -94,6 +104,8 @@ _NORMAL_TOOLS = frozenset(
     list_projects get_project list_project_playbooks
     list_schedules get_schedule get_ansible_version
     """.split()
+    )
+    | NORMAL_WRITE_TOOLS
 )
 
 
@@ -103,6 +115,6 @@ def allows_tool(preset: str | None, name: str) -> bool:
         return True
     if name not in _AWX_24_6_1_TOOLS:
         return False
-    if preset == "normal":
+    if preset in ("normal", "custom"):
         return name in _NORMAL_TOOLS
     return preset in ("auditor", "administrator")
