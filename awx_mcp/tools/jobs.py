@@ -7,9 +7,11 @@ Ansible MCP Server - Job Management Tools
 from typing import Any
 
 from ..client import (
+    AnsibleClient,
     get_ansible_client,
     handle_pagination,
 )
+from ..exceptions import AnsibleAPIError
 from ..server import read_tool, write_tool
 from ..utils import to_json
 
@@ -107,7 +109,9 @@ def relaunch_job(job_id: int) -> str:
 
 
 @read_tool
-def get_job_events(job_id: int, limit: int = 20, offset: int = 0) -> str:
+def get_job_events(
+    job_id: int, limit: int = 20, offset: int = 0, failed_only: bool = False
+) -> str:
     """Get event stream records for a specific AWX regular job.
 
     Use this for task-level execution history when status alone is not enough.
@@ -122,9 +126,13 @@ def get_job_events(job_id: int, limit: int = 20, offset: int = 0) -> str:
         job_id: ID of the job (from list_jobs or launch_job response)
         limit: Maximum number of results to return
         offset: Number of results to skip
+        failed_only: Apply AWX's failed event filter before pagination. The
+            response count and offset then refer to failed events.
     """
     with get_ansible_client() as client:
         params: dict[str, Any] = {"limit": limit, "offset": offset}
+        if failed_only:
+            params["failed"] = "true"
         events = handle_pagination(
             client, f"/api/v2/jobs/{job_id}/job_events/", params, with_meta=True
         )
@@ -132,7 +140,9 @@ def get_job_events(job_id: int, limit: int = 20, offset: int = 0) -> str:
 
 
 @read_tool
-def get_job_stdout(job_id: int, format: str = "txt") -> str:
+def get_job_stdout(
+    job_id: int, format: str = "txt", tail_lines: int | None = None
+) -> str:
     """Get stdout logs for a specific AWX regular playbook job.
 
     Use this to read rendered execution output after launch_job, relaunch_job,
@@ -143,17 +153,39 @@ def get_job_stdout(job_id: int, format: str = "txt") -> str:
     Args:
         job_id: ID of the job (from list_jobs or launch_job response)
         format: Output format (txt, html, json, ansi, txt_download, ansi_download)
+        tail_lines: Request only the last N lines from AWX (positive, txt or
+            json only). Defaults to the full response.
     """
     valid_formats = ["txt", "html", "json", "ansi", "txt_download", "ansi_download"]
     if format not in valid_formats:
         raise ValueError(f"Invalid format. Must be one of: {', '.join(valid_formats)}")
+    if tail_lines is not None and (tail_lines < 1 or format not in ("txt", "json")):
+        raise ValueError("tail_lines must be positive and requires txt or json format.")
 
     with get_ansible_client() as client:
         endpoint = f"/api/v2/jobs/{job_id}/stdout/"
+        if tail_lines is not None:
+            data = _read_stdout_tail(client, job_id, tail_lines)
+            if format == "json":
+                return to_json(data)
+            return to_json({"status": "success", "stdout": data["content"]})
         if format != "json":
             text = client.request_text("GET", endpoint, params={"format": format})
             return to_json({"status": "success", "stdout": text})
         return to_json(client.request("GET", endpoint, params={"format": "json"}))
+
+
+def _read_stdout_tail(
+    client: AnsibleClient, job_id: int, tail_lines: int
+) -> dict[str, Any]:
+    data = client.request(
+        "GET",
+        f"/api/v2/jobs/{job_id}/stdout/",
+        params={"format": "json", "start_line": -tail_lines},
+    )
+    if not isinstance(data, dict) or not isinstance(data.get("content"), str):
+        raise AnsibleAPIError("AWX returned an invalid job stdout response.")
+    return data
 
 
 @read_tool

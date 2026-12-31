@@ -9,6 +9,8 @@ independently of the tested AWX version (see [Versioning](#versioning)).
 ## [Unreleased]
 
 ### Added
+- Read-only job diagnostics can filter failed events before pagination and
+  request a bounded stdout tail. The failed-job runbook uses both first.
 - Five read-only MCP resource templates and three operational runbook prompts,
   filtered by enabled toolsets. Local and central startup register them explicitly,
   and the authenticated proxy relays resources and prompts with pagination and
