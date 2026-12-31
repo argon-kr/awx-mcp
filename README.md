@@ -278,7 +278,7 @@ Choose a preset on the local or central server. Presets default to read. To laun
 
 | Preset | Examples |
 |--------|----------|
-| `normal` | List failed jobs, read a job's stdout, or launch an existing job template in write mode. |
+| `normal` | List failed jobs, read failed events and the last 30 lines of stdout, or launch an existing job template in write mode. If stdout returns 404, request Event output and label it as partial. |
 | `auditor` | Review the activity stream, view dashboard counts, or list inventories. Requires an AWX system auditor or administrator. |
 | `administrator` | Inspect controller configuration, list execution instances, or list system job templates. Requires an AWX system administrator. |
 | `custom` | Add `--preset custom --tools list_jobs,get_job_stdout` to a local, server, or proxy command. Choose names from the normal catalog. |

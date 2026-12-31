@@ -8,6 +8,10 @@ independently of the AWX API reference version (see [Versioning](#versioning)).
 
 ## [Unreleased]
 
+### Changed
+- Add optional Job and Workflow Job creation-time filters, Job Template filtering,
+  compact list results, failed-event filtering, and bounded stdout with opt-in Event recovery.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

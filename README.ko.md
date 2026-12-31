@@ -278,7 +278,7 @@ agy mcp add awx -- uvx --from awx-mcp==1.1.0 awx-mcp \
 
 | 프리셋 | 예시 |
 |--------|------|
-| `normal` | 실패한 Job 목록 조회, Job stdout 확인, 쓰기 모드에서 기존 Job Template 실행. |
+| `normal` | 실패한 Job 목록과 실패 Event 조회, stdout 마지막 30줄 확인, 쓰기 모드에서 기존 Job Template 실행. stdout에서 404가 오면 Job Event의 출력을 가져오고 일부 로그임을 표시합니다. |
 | `auditor` | Activity Stream 확인, Dashboard 집계 조회, Inventory 목록 조회. AWX System Auditor 또는 System Administrator 필요. |
 | `administrator` | Controller 설정 확인, 실행 Instance 목록 조회, System Job Template 목록 조회. AWX System Administrator 필요. |
 | `custom` | 로컬, 중앙 서버 또는 프록시 명령에 `--preset custom --tools list_jobs,get_job_stdout`를 추가합니다. normal 카탈로그에 있는 이름을 선택하세요. |

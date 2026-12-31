@@ -278,7 +278,7 @@ agy mcp add awx -- uvx --from awx-mcp==1.1.0 awx-mcp \
 
 | プリセット | 例 |
 |------------|----|
-| `normal` | 失敗したジョブの一覧、ジョブの標準出力、書き込みモードでの既存ジョブテンプレートの起動。 |
+| `normal` | 失敗したジョブの一覧とイベント、標準出力の末尾 30 行、書き込みモードでの既存ジョブテンプレートの起動。標準出力が 404 の場合はジョブイベントの出力を取得し、部分的なログであることを示します。 |
 | `auditor` | アクティビティストリーム、ダッシュボードの集計、インベントリー一覧。AWX の System Auditor または System Administrator が必要です。 |
 | `administrator` | コントローラー設定、実行インスタンスの一覧、システムジョブテンプレートの一覧。AWX の System Administrator が必要です。 |
 | `custom` | ローカル、中央サーバー、またはプロキシのコマンドに `--preset custom --tools list_jobs,get_job_stdout` を追加します。normal カタログから名前を選びます。 |
