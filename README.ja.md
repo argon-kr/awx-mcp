@@ -243,8 +243,9 @@ AWX UI で事前に作成したトークンを使います。AWX の方針によ
 | `AWX_HTTP_TIMEOUT_READ` | `90` | AWX API リクエスト 1 件あたりの読み取りタイムアウト（秒）。低速な AWX で大きな `get_job_stdout` / `get_job_events` 呼び出しがタイムアウトする場合に増やします。 |
 | `AWX_MCP_ENABLE_CREDENTIAL_MANAGEMENT` | `false` | Form mode elicitation で機密データを収集する 4 つの認証情報/ユーザー書き込みツールを有効化するか。[Credential Management (opt-in)](#credential-management-opt-in) を参照。 |
 | `AWX_MCP_TOOLSETS` | `all` | ツールモジュール名をカンマで区切ります。`--toolsets` が優先されます。`--serve` ではサーバー全体に適用し、`--remote` では一部の toolset の選択を拒否します。 |
-| `AWX_MCP_PRESET` | 未設定 | ローカルまたは中央サーバーの AWX ロールプリセット（`normal`、`auditor`、`administrator`）。`--preset` が優先されます。 |
+| `AWX_MCP_PRESET` | 未設定 | AWX ロールプリセット（`normal`、`custom`、`auditor`、`administrator`）。`--preset` が優先されます。ローカルまたは中央サーバーで設定でき、プロキシでは `custom` で公開するツールを絞れます。 |
 | `AWX_MCP_ACCESS` | 未設定 | プリセットのアクセスモード（既定は `read`、対応するロールでは `write`）。`--access` が優先されます。アクセスモードだけを指定すると `normal` を使用します。 |
+| `AWX_MCP_TOOLS` | 未設定 | normal プリセットから選んだツール名をカンマで区切ります。custom を使用します。`--tools` が優先されます。 |
 | `AWX_MCP_READ_ONLY` | `false` | 読み取り専用モード。`--serve` の中央サーバーでは、`true` にするとすべての書き込み/破壊的ツールがグローバルに登録解除されます(ユーザー側で再有効化はできません)。`--remote` プロキシモードでは、`true` はそのユーザーのセッションのみを制限します(プロキシが `X-AWX-Read-Only` を送信し、サーバーはその呼び出し元の書き込み呼び出しを拒否します)。あくまで自己制限としての機能です - [デプロイモード](docs/deployment.ja.md) を参照。 |
 | `AWX_MCP_REMOTE_URL` | 未設定 | プロキシモード用の中央サーバー URL(`--remote <URL>` と同等。フラグの方が優先されます)。 |
 | `AWX_MCP_HOST` | `127.0.0.1` | `--serve` サーバーのバインドホスト。`--host` で上書きされます。 |

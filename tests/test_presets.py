@@ -83,6 +83,47 @@ def test_access_alone_selects_the_user_preset():
     assert settings.read_only
 
 
+def test_custom_catalog_can_select_individual_normal_tools():
+    target = MCPServer("custom-test")
+    settings = Settings.from_env({"AWX_MCP_TOOLS": "get_job, launch_job, get_job"})
+    assert settings.preset == "custom"
+    assert set(server.register_tools(target, settings)) == {"get_job"}
+    settings = Settings(
+        preset="custom", tools=("get_job", "launch_job"), access="write"
+    )
+    assert set(server.register_tools(target, settings)) == {"get_job", "launch_job"}
+
+
+@pytest.mark.parametrize(
+    "options,message",
+    [
+        ({"AWX_MCP_PRESET": "custom"}, "requires --tools"),
+        ({"AWX_MCP_TOOLS": "get_job,"}, "non-empty"),
+        ({"AWX_MCP_TOOLS": "launch_system_job"}, "outside the normal preset"),
+        (
+            {"AWX_MCP_PRESET": "normal", "AWX_MCP_TOOLS": "get_job"},
+            "only available with the custom preset",
+        ),
+    ],
+)
+def test_custom_catalog_rejects_invalid_selections(options, message):
+    with pytest.raises(ValueError, match=message):
+        Settings.from_env(options)
+
+
+def test_cli_custom_catalog_uses_explicit_tool_names(monkeypatch):
+    monkeypatch.setenv("ANSIBLE_BASE_URL", "https://test.example.com")
+    monkeypatch.setenv("ANSIBLE_TOKEN", "dummy")
+    monkeypatch.setenv("AWX_MCP_TOOLS", "unreviewed")
+    monkeypatch.setattr(
+        sys, "argv", ["awx-mcp", "--preset", "custom", "--tools", "get_job"]
+    )
+    monkeypatch.setattr(server.mcp, "run", lambda **kwargs: None)
+    awx_mcp.main()
+    assert get_settings().tools == ("get_job",)
+    assert [tool.name for tool in anyio.run(server.mcp.list_tools)] == ["get_job"]
+
+
 def test_proxy_rejects_server_side_preset_settings():
     with pytest.raises(ValueError, match="central --serve"):
         Settings(

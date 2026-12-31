@@ -116,6 +116,8 @@ sse 트랜스포트(`awx-mcp --serve --sse`)의 경우 `"type": "sse"`와 `/sse`
 
 도구 범위는 AWX 24.6.1의 URL, HTTP method와 권한 코드를 기준으로 검토했습니다. MCP 서버는 감사와 관리자 프리셋에서 목록 조회와 실행 전에 `/api/v2/me/`로 역할을 확인합니다. 토큰 Scope와 대상 리소스의 권한은 AWX가 적용합니다. 기존 Toolset 선택과 서버 read-only 설정은 프리셋 범위를 더 좁힙니다. 원격 사용자는 프리셋을 설정한 중앙 서버 엔드포인트를 선택합니다. 자세한 근거는 [영문 배포 가이드](deployment.md#awx-role-presets)를 참조하세요.
 
+`--preset custom --tools list_jobs,get_job_stdout`로 normal 프리셋에서 필요한 Tool만 선택할 수 있습니다. `--remote`에서도 같은 옵션을 쓸 수 있고 중앙 서버의 Tool 범위와 AWX 권한이 적용됩니다.
+
 ## 읽기 전용 경계와 replica 구성
 
 중앙 서버에 `AWX_MCP_READ_ONLY=true`를 설정하면 쓰기/파괴적 도구를 전역적으로 제거합니다. 프록시의 설정은 `X-AWX-Read-Only`를 전달하여 해당 호출자만 제한합니다. 클라이언트를 제어하는 호출자가 헤더를 생략할 수 있으므로 프록시 설정은 자발적인 제한입니다. 접근 권한은 AWX RBAC와 서버 측 정책으로 강제하세요.

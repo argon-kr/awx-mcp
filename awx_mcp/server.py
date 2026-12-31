@@ -489,6 +489,7 @@ def register_tools(target: MCPServer, settings: Settings) -> list[str]:
         for spec in _REGISTRY
         if (settings.toolsets is None or spec.toolset in settings.toolsets)
         and allows_tool(settings.preset, spec.func.__name__)
+        and (settings.tools is None or spec.func.__name__ in settings.tools)
         and (not settings.read_only or spec.kind == "read")
         and (settings.enable_credential_management or spec.kind != "credential")
     ]

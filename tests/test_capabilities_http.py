@@ -66,7 +66,10 @@ def central_fixture(request):
         "AWX_MCP_READ_ONLY": "true",
     }
     if preset := getattr(request, "param", None):
-        env["AWX_MCP_PRESET"] = preset
+        if preset == "custom-write-server":
+            env.pop("AWX_MCP_READ_ONLY")
+        else:
+            env["AWX_MCP_PRESET"] = preset
     central = subprocess.Popen(
         [
             sys.executable,
@@ -157,6 +160,53 @@ def test_central_admin_preset_rechecks_role_for_each_mcp_request(central_fixture
         ("/api/v2/me/", "Bearer FIXTURE-USER"),
         ("/api/v2/me/", "Bearer FIXTURE-USER"),
     ]
+
+
+@pytest.mark.parametrize("central_fixture", ["custom-write-server"], indirect=True)
+@pytest.mark.parametrize("access", ["read", "write"])
+def test_custom_proxy_limits_visible_and_callable_tools(central_fixture, access):
+    central_url, _, captured = central_fixture
+    captured.clear()
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=[
+            "-m",
+            "awx_mcp",
+            "--remote",
+            central_url,
+            "--preset",
+            "custom",
+            "--tools",
+            "get_job,launch_job",
+            "--access",
+            access,
+        ],
+        env=coverage_env(
+            {"PATH": os.environ["PATH"], "ANSIBLE_TOKEN": "CUSTOM-CALLER"}
+        ),
+        cwd=REPO,
+    )
+
+    async def run():
+        async with stdio_client(params) as io:
+            async with ClientSession(*io) as session:
+                initialized = await session.initialize()
+                assert initialized.capabilities.resources is None
+                assert initialized.capabilities.prompts is None
+                tools = {tool.name for tool in (await session.list_tools()).tools}
+                expected = (
+                    {"get_job", "launch_job"} if access == "write" else {"get_job"}
+                )
+                assert tools == expected
+                denied = await session.call_tool("get_config", {})
+                assert denied.is_error
+                assert "disabled by the custom preset" in denied.content[0].text
+                allowed = await session.call_tool("get_job", {"job_id": 42})
+                assert not allowed.is_error
+
+    anyio.run(run)
+    assert ("/api/v2/jobs/42/", "Bearer CUSTOM-CALLER") in captured
+    assert not any(path == "/api/v2/config/" for path, _ in captured)
 
 
 @pytest.mark.parametrize("mode", ["local", "proxy"])
