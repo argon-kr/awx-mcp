@@ -212,8 +212,8 @@ def test_all_toolsets_expose_default_and_opt_in_tool_counts():
     all_names = server.register_tools(
         target, Settings(enable_credential_management=True)
     )
-    assert len(default) == 141
-    assert len(all_names) == 145
+    assert len(default) == 142
+    assert len(all_names) == 146
     assert set(all_names) - set(default) == {
         "create_credential",
         "update_credential",
@@ -327,7 +327,7 @@ def test_importing_tool_modules_only_collects_specs():
             sys.executable,
             "-c",
             "import awx_mcp.tools; from awx_mcp import server; "
-            "assert len(server._REGISTRY) == 145; "
+            "assert len(server._REGISTRY) == 146; "
             "assert not server.mcp._tool_manager.list_tools()",
         ],
         env=coverage_env({"PATH": "/usr/bin:/bin", "PYTHONPATH": "."}),

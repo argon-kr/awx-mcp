@@ -9,6 +9,10 @@ independently of the tested AWX version (see [Versioning](#versioning)).
 ## [Unreleased]
 
 ### Added
+- A read-only job failure summary combines status, failed event references,
+  and a bounded stdout excerpt. Missing evidence is marked in the response.
+- Read-only job diagnostics can filter failed events before pagination and
+  request a bounded stdout tail. The failed-job runbook uses both first.
 - Five read-only MCP resource templates and three operational runbook prompts,
   filtered by enabled toolsets. Local and central startup register them explicitly,
   and the authenticated proxy relays resources and prompts with pagination and
@@ -22,6 +26,8 @@ independently of the tested AWX version (see [Versioning](#versioning)).
   tests and isolated package installation checks. Download publication does not
   depend on the upstream-only GHCR and MCP Registry jobs.
 - Explicit `--stdio` and `--version` CLI options.
+- Job and workflow job lists accept timezone-aware creation time bounds,
+  with AWX filtering results before pagination.
 - `--toolsets` / `AWX_MCP_TOOLSETS` selection and a `--read-only` CLI flag for
   local and central servers. Proxy mode rejects toolset subsets rather than
   implying that a local subset can restrict the remote server.
