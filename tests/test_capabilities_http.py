@@ -143,7 +143,7 @@ def test_central_admin_preset_rechecks_role_for_each_mcp_request(central_fixture
                 async with ClientSession(*io) as session:
                     await session.initialize()
                     tools = (await session.list_tools()).tools
-                    assert len(tools) == 70
+                    assert len(tools) == 69
                     assert all(tool.annotations.read_only_hint for tool in tools)
                     client.headers["Authorization"] = "Bearer FIXTURE-USER"
                     with pytest.raises(MCPError, match="not eligible"):

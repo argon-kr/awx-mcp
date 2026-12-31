@@ -115,9 +115,9 @@ toolset and read-only settings determine the catalog.
 
 | Preset | Read | Write | Scope |
 |--------|------|-------|-------|
-| `normal` | 31 | 37 | Job, workflow and template reads, inventory and project lookups, schedules and version. Write access adds job and workflow launch, cancel and relaunch. |
-| `auditor` | 70 | unavailable | Audit and other reviewed reads. AWX requires a system auditor or system administrator account. |
-| `administrator` | 70 | 142 | Reviewed reads and writes. AWX requires a system administrator account. The credential-management opt-in can add four tools in write mode. |
+| `normal` | 30 | 36 | Job, workflow and template reads, inventory and project lookups, schedules and version. Write access adds job and workflow launch, cancel and relaunch. |
+| `auditor` | 69 | unavailable | Audit and other reviewed reads. AWX requires a system auditor or system administrator account. |
+| `administrator` | 69 | 141 | Reviewed reads and writes. AWX requires a system administrator account. The credential-management opt-in can add four tools in write mode. |
 
 The allowlists cover routes and methods reviewed in AWX 24.6.1. AWX still
 enforces token scope and object permissions. For example, a normal user needs

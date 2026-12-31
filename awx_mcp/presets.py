@@ -35,7 +35,7 @@ _AWX_24_6_1_TOOLS = frozenset(
     launch_job list_job_templates list_template_credentials set_job_template_survey
     update_job_template
 
-    cancel_job get_job get_job_events get_job_failure_summary get_job_host_summaries
+    cancel_job get_job get_job_events get_job_host_summaries
     get_job_stdout list_jobs relaunch_job
 
     create_label list_labels
@@ -81,7 +81,7 @@ _AWX_24_6_1_TOOLS = frozenset(
 # authenticated account's object-specific read, execute and cancel permissions.
 _NORMAL_TOOLS = frozenset(
     """
-    list_jobs get_job get_job_events get_job_failure_summary get_job_stdout
+    list_jobs get_job get_job_events get_job_stdout
     get_job_host_summaries
     launch_job cancel_job relaunch_job
     list_workflow_jobs get_workflow_job list_workflow_job_nodes

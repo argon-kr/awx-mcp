@@ -11,7 +11,6 @@ from typing import Any
 from ..client import get_ansible_client, handle_pagination
 from ..server import read_tool, write_tool
 from ..utils import to_json
-from ._helpers import created_range_params
 
 # =============================================================================
 # Workflow Jobs
@@ -24,8 +23,6 @@ def list_workflow_jobs(
     limit: int = 20,
     offset: int = 0,
     order_by: str = "-created",
-    created_after: str | None = None,
-    created_before: str | None = None,
 ) -> str:
     """List AWX workflow orchestration runs, optionally filtered by status.
 
@@ -47,16 +44,12 @@ def list_workflow_jobs(
         offset: Number of results to skip
         order_by: Sort field; prefix with "-" for descending
             (e.g. -created, created, -finished, id, status)
-        created_after: Exclusive lower bound on creation time (ISO 8601 with timezone).
-        created_before: Exclusive upper bound on creation time (ISO 8601 with timezone).
     """
-    created_range = created_range_params(created_after, created_before)
     with get_ansible_client() as client:
         params: dict[str, Any] = {
             "limit": limit,
             "offset": offset,
             "order_by": order_by,
-            **created_range,
         }
         if status is not None:
             params["status"] = status

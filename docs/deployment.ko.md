@@ -110,9 +110,9 @@ sse 트랜스포트(`awx-mcp --serve --sse`)의 경우 `"type": "sse"`와 `/sse`
 
 | 프리셋 | Read | Write | 범위 |
 |---|---:|---:|---|
-| `normal` | 31 | 37 | 일반 조회, Job과 Workflow 실행·취소·재실행 |
-| `auditor` | 70 | 선택 불가 | 시스템 감사인 또는 시스템 관리자의 조회 |
-| `administrator` | 70 | 142 | 시스템 관리자의 조회와 변경. Credential 관리 opt-in으로 쓰기 도구 4개 추가 가능 |
+| `normal` | 30 | 36 | 일반 조회, Job과 Workflow 실행·취소·재실행 |
+| `auditor` | 69 | 선택 불가 | 시스템 감사인 또는 시스템 관리자의 조회 |
+| `administrator` | 69 | 141 | 시스템 관리자의 조회와 변경. Credential 관리 opt-in으로 쓰기 도구 4개 추가 가능 |
 
 도구 범위는 AWX 24.6.1의 URL, HTTP method와 권한 코드를 기준으로 검토했습니다. MCP 서버는 감사와 관리자 프리셋에서 목록 조회와 실행 전에 `/api/v2/me/`로 역할을 확인합니다. 토큰 Scope와 대상 리소스의 권한은 AWX가 적용합니다. 기존 Toolset 선택과 서버 read-only 설정은 프리셋 범위를 더 좁힙니다. 원격 사용자는 프리셋을 설정한 중앙 서버 엔드포인트를 선택합니다. 자세한 근거는 [영문 배포 가이드](deployment.md#awx-role-presets)를 참조하세요.
 

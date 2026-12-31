@@ -19,12 +19,12 @@ from tests.test_resources_prompts import configured_server, mcp_session
 @pytest.mark.parametrize(
     "preset,access,opt_in,count,writes",
     [
-        ("normal", None, False, 31, 0),
-        ("normal", "write", True, 37, 6),
-        ("auditor", None, True, 70, 0),
-        ("administrator", None, False, 70, 0),
-        ("administrator", "write", False, 142, 72),
-        ("administrator", "write", True, 146, 76),
+        ("normal", None, False, 30, 0),
+        ("normal", "write", True, 36, 6),
+        ("auditor", None, True, 69, 0),
+        ("administrator", None, False, 69, 0),
+        ("administrator", "write", False, 141, 72),
+        ("administrator", "write", True, 145, 76),
     ],
 )
 def test_awx_role_preset_catalog(preset, access, opt_in, count, writes):
@@ -55,7 +55,6 @@ def test_preset_composes_with_toolsets_and_read_only():
     assert set(names) == {
         "get_job",
         "get_job_events",
-        "get_job_failure_summary",
         "get_job_host_summaries",
         "get_job_stdout",
         "list_jobs",
@@ -151,7 +150,7 @@ def test_mcp_requires_the_awx_role_for_privileged_presets(
     async def check():
         async with mcp_session(target) as (session, _):
             if allowed:
-                assert len((await session.list_tools()).tools) == 70
+                assert len((await session.list_tools()).tools) == 69
             else:
                 with pytest.raises(MCPError, match="AWX account"):
                     await session.list_tools()

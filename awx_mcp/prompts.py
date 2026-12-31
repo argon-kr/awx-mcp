@@ -29,14 +29,11 @@ def failed_job_triage(job_id: str) -> str:
     """Investigate one failed playbook job using status, logs and host results."""
     job_id_value = _parse_id(job_id)
     return f"""Triage AWX job_id={job_id_value} using read checks:
-Start with get_job_failure_summary(job_id={job_id_value}) for bounded failure
-evidence. Use the following checks for context or missing details:
 1. Call get_job(job_id={job_id_value}). Record status, timing, template and
    inventory references. Distinguish failed, error and canceled states.
-2. Call get_job_stdout(job_id={job_id_value}, format="txt", tail_lines=100) and
-   get_job_events(job_id={job_id_value}, limit=20, offset=0, failed_only=True).
-   Identify the first failing task and its error. If those results are
-   inconclusive, inspect unfiltered events or the full stdout.
+2. Call get_job_stdout(job_id={job_id_value}, format="txt") and
+   get_job_events(job_id={job_id_value}, limit=20, offset=0). Identify the first
+   failing task and its error, separating the cause from subsequent failures.
 3. Call get_job_host_summaries(job_id={job_id_value}, limit=20, offset=0).
    Compare affected hosts, failures and unreachable counts with the log evidence.
 4. Report the likely cause, supporting job/event/host IDs and remaining unknowns.
@@ -85,7 +82,6 @@ _PROMPTS = (
         frozenset(
             {
                 "get_job",
-                "get_job_failure_summary",
                 "get_job_stdout",
                 "get_job_events",
                 "get_job_host_summaries",
