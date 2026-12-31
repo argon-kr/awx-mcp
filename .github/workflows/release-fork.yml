@@ -1,0 +1,154 @@
+name: Fork Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'argon-kr/awx-mcp' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.5"
+      - run: uv sync --locked --dev --python 3.12
+      - name: Validate the release version and source commit
+        id: release
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            git merge-base --is-ancestor HEAD refs/remotes/origin/main
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="v$(uv version --locked --short)"
+          fi
+          uv run --locked python scripts/prepare_release.py "$tag" \
+            --repository "$GITHUB_REPOSITORY" --output-dir "$RUNNER_TEMP/awx-release"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Check documentation and run the test suite
+        run: |
+          uv run --locked python scripts/check_doc_parity.py
+          uv run --locked pytest tests/ --cov=awx_mcp --cov-fail-under=100
+      - name: Build and test the wheel and source distribution
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          dist="$RUNNER_TEMP/awx-release/dist"
+          uv build --out-dir "$dist"
+          uvx --python 3.12 --from twine==7.0.0 twine check --strict "$dist"/*
+          for package in "$dist"/*.whl "$dist"/*.tar.gz; do
+            installed="$(uvx --isolated --python 3.12 --from "$package" awx-mcp --version)"
+            test "$installed" = "awx-mcp $RELEASE_VERSION"
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: fork-release-files
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/awx-release/dist/*.whl
+            ${{ runner.temp }}/awx-release/dist/*.tar.gz
+            ${{ runner.temp }}/awx-release/release-notes.md
+
+  github-release:
+    needs: build
+    if: github.repository == 'argon-kr/awx-mcp' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fork-release-files
+      - name: Publish the verified files to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --draft --title "$tag" \
+              --notes-file release-notes.md
+          fi
+          assets="$(gh release view "$tag" --json assets --jq '.assets[].name')"
+          for package in dist/*.whl dist/*.tar.gz; do
+            name="${package##*/}"
+            if grep -Fqx -- "$name" <<< "$assets"; then
+              gh release download "$tag" --pattern "$name" --dir "$RUNNER_TEMP"
+              cmp "$package" "$RUNNER_TEMP/$name"
+            else
+              gh release upload "$tag" "$package"
+            fi
+          done
+          if [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == true ]]; then
+            gh release edit "$tag" --draft=false
+          fi
+
+  pypi:
+    needs: github-release
+    if: github.repository == 'argon-kr/awx-mcp' && github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/awx-mcp/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fork-release-files
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.5"
+          enable-cache: false
+      - name: Publish the verified files using PyPI Trusted Publishing
+        run: >-
+          uv publish --no-config --trusted-publishing always
+          --publish-url https://upload.pypi.org/legacy/
+          --check-url https://pypi.org/simple/ dist/*.whl dist/*.tar.gz
+
+  verify:
+    needs: [build, pypi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: fork-release-files
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: "0.13.5"
+          enable-cache: false
+      - name: Compare PyPI hashes and verify a fresh installation
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+        shell: bash
+        run: |
+          metadata="$RUNNER_TEMP/pypi-release.json"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 20 \
+            --output "$metadata" "https://pypi.org/pypi/awx-mcp/$RELEASE_VERSION/json"
+          for package in dist/*.whl dist/*.tar.gz; do
+            expected="$(jq -er --arg name "${package##*/}" \
+              '.urls[] | select(.filename == $name) | .digests.sha256' "$metadata")"
+            digest="$(sha256sum "$package")"
+            test "${digest%% *}" = "$expected"
+          done
+          installed="$(uvx --no-config --isolated --no-cache --python 3.12 \
+            --default-index https://pypi.org/simple/ --from "awx-mcp==$RELEASE_VERSION" \
+            awx-mcp --version)"
+          test "$installed" = "awx-mcp $RELEASE_VERSION"

@@ -1,4 +1,4 @@
-"""Validate a tag against package, changelog and OCI metadata before publishing."""
+"""Validate release metadata and prepare the files for the publishing workflow."""
 
 import argparse
 import json
@@ -7,14 +7,13 @@ from pathlib import Path
 
 from changelog_section import release_section, sections
 
-REPOSITORY = "lycorp-jp/awx-mcp"
+UPSTREAM_REPOSITORY = "lycorp-jp/awx-mcp"
+PYPI_REPOSITORY = "argon-kr/awx-mcp"
 
 
-def prepare(root: Path, tag: str, repository: str) -> tuple[str, dict]:
-    if repository != REPOSITORY:
-        raise ValueError(
-            "Publishing upstream identity is restricted to lycorp-jp/awx-mcp."
-        )
+def prepare(root: Path, tag: str, repository: str) -> tuple[str, dict | None]:
+    if repository not in (UPSTREAM_REPOSITORY, PYPI_REPOSITORY):
+        raise ValueError("The repository is not authorized to publish awx-mcp.")
     if not re.fullmatch(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", tag):
         raise ValueError(
             "Release tag must be stable SemVer vMAJOR.MINOR.PATCH "
@@ -26,11 +25,14 @@ def prepare(root: Path, tag: str, repository: str) -> tuple[str, dict]:
         (root / "pyproject.toml").read_text(),
         re.MULTILINE | re.DOTALL,
     )
-    package_version = re.search(
-        r'^version\s*=\s*"([^"]+)"', project[1] if project else "", re.MULTILINE
-    )
+    metadata = project[1] if project else ""
+    package_version = re.search(r'^version\s*=\s*"([^"]+)"', metadata, re.MULTILINE)
     if not package_version or package_version[1] != version:
         raise ValueError(f"Tag {tag} does not match pyproject.toml version.")
+    if repository == PYPI_REPOSITORY and not re.search(
+        r'^name\s*=\s*"awx-mcp"\s*$', metadata, re.MULTILINE
+    ):
+        raise ValueError("The PyPI distribution name must be awx-mcp.")
     changelog = (root / "CHANGELOG.md").read_text()
     entries = sections(changelog)
     released = [entry[0] for entry in entries if entry[0] != "Unreleased"]
@@ -46,12 +48,15 @@ def prepare(root: Path, tag: str, repository: str) -> tuple[str, dict]:
                     "Unreleased contains changes. Cut a dated release before tagging."
                 )
     notes = release_section(changelog, version)
+    if repository == PYPI_REPOSITORY:
+        return notes, None
+
     manifest = json.loads((root / "server.json").read_text())
     if (
         manifest.get("version") != version
         or manifest.get("name") != "io.github.lycorp-jp/awx-mcp"
         or manifest.get("repository", {}).get("url")
-        != f"https://github.com/{REPOSITORY}"
+        != f"https://github.com/{UPSTREAM_REPOSITORY}"
     ):
         raise ValueError(
             "server.json version or upstream identity does not match the release."
@@ -59,7 +64,7 @@ def prepare(root: Path, tag: str, repository: str) -> tuple[str, dict]:
     packages = manifest.get("packages", [])
     if len(packages) != 1 or packages[0].get("registryType") != "oci":
         raise ValueError("Only the GitHub Container Registry OCI package is supported.")
-    if packages[0].get("identifier") != f"ghcr.io/{REPOSITORY}:{version}":
+    if packages[0].get("identifier") != f"ghcr.io/{UPSTREAM_REPOSITORY}:{version}":
         raise ValueError("OCI image tag must exactly match the release version.")
     if packages[0].get("transport") != {"type": "stdio"}:
         raise ValueError("The OCI package must use stdio transport.")
@@ -81,7 +86,10 @@ def main() -> None:
         parser.exit(1, f"Release preparation failed: {exc}\n")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     (args.output_dir / "release-notes.md").write_text(notes)
-    (args.output_dir / "server.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    if manifest is not None:
+        (args.output_dir / "server.json").write_text(
+            json.dumps(manifest, indent=2) + "\n"
+        )
     print(f"Validated release {args.tag}.")
 
 

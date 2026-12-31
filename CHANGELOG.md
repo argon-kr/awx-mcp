@@ -4,14 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com),
 and new server releases follow [Semantic Versioning](https://semver.org/)
-independently of the tested AWX version (see [Versioning](#versioning)).
+independently of the AWX API reference version (see [Versioning](#versioning)).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-31
+
 ### Added
 - A custom preset selects individual tools from the normal role catalog in
-  stdio, central server, and proxy modes. Client configuration examples are
-  grouped into collapsible blocks in the README.
+  stdio, central server, and proxy modes.
+- Versioned wheel and source distributions for the fork, with GitHub Release
+  downloads and PyPI Trusted Publishing from the same verified build.
 - Source-reviewed AWX 24.6.1 role presets use the AWX UI values `normal`,
   `auditor`, and `administrator`. Presets support read and write access modes
   and verify privileged roles through AWX before exposing capabilities.
@@ -19,10 +22,8 @@ independently of the tested AWX version (see [Versioning](#versioning)).
   filtered by enabled toolsets. Local and central startup register them explicitly,
   and the authenticated proxy relays resources and prompts with pagination and
   content metadata preserved.
-- Local release preparation and tag-triggered workflows for GitHub Releases,
-  multi-platform GHCR images, and MCP Registry publication, with manifest and
-  installation checks. No release, image, or Registry entry has been published
-  by this preparation.
+- Upstream release preparation for multi-platform GHCR images and MCP Registry
+  publication, with manifest and installation checks.
 - Explicit `--stdio` and `--version` CLI options.
 - `--toolsets` / `AWX_MCP_TOOLSETS` selection and a `--read-only` CLI flag for
   local and central servers. Proxy mode rejects toolset subsets rather than
@@ -120,14 +121,11 @@ independently of the tested AWX version (see [Versioning](#versioning)).
   warning is logged). (#15)
 
 ### Changed
-- Server versioning now starts an independent SemVer line at `1.0.0`.
-  Package, container and Registry metadata use the server version, while
-  AWX compatibility remains documented separately as tested AWX 24.6.1.
-  Release preparation accepts stable `vMAJOR.MINOR.PATCH` tags and rejects
-  fourth segments and leading zeros. This does not publish a release.
-- Setup, secure token examples, troubleshooting, and the read-only fixture demo
-  are documented in English, Korean, and Japanese. The demo uses synthetic
-  data and real MCP calls against a local fake AWX fixture.
+- Server versioning uses SemVer independently of the AWX 24.6.1 API reference.
+  Release preparation validates stable `vMAJOR.MINOR.PATCH` tags.
+- The English, Korean, and Japanese READMEs separate central server and client
+  setup, show seven collapsible client configurations, and link to standalone
+  troubleshooting guides.
 - Startup configuration now uses explicit validated `Settings` and applies
   toolset, read-only, and credential gates during deterministic registration.
 - Shared resource helpers now preserve the existing host/group tool contracts,
@@ -319,22 +317,15 @@ in the new independent SemVer line.
 
 ## Versioning
 
-New releases use independent SemVer, starting at `1.0.0`:
+Server releases use independent SemVer:
 
 - MAJOR increments for incompatible changes to public tools, result contracts,
   resources, prompts, CLI options or configuration.
 - MINOR increments for backward-compatible features.
 - PATCH increments for backward-compatible fixes.
 
-The tested AWX version is a separate compatibility claim in the READMEs.
-Changing that claim does not set the server version. Stable release tags use
-`vMAJOR.MINOR.PATCH`, with no fourth segment or leading zeros. The current
-publication workflow supports stable releases only, not prerelease or build
-metadata suffixes.
+The README records the AWX API reference version separately. Stable release
+tags use `vMAJOR.MINOR.PATCH`. The first fork release is `1.1.0`.
 
-The historical AWX-derived `24.6.1` and older Legacy labels above are preserved
-as history. The new `1.0.0` has not been released: its changes remain under
-Unreleased until a dated release section is cut. Legacy labels are not reused
-as release-note section identifiers for this new line.
-
-[Unreleased]: https://github.com/lycorp-jp/awx-mcp/commits/main
+[Unreleased]: https://github.com/argon-kr/awx-mcp/compare/v1.1.0...main
+[1.1.0]: https://github.com/argon-kr/awx-mcp/releases/tag/v1.1.0
