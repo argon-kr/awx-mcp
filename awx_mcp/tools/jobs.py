@@ -14,6 +14,7 @@ from ..client import (
 from ..exceptions import AnsibleAPIError
 from ..server import read_tool, write_tool
 from ..utils import to_json
+from ._helpers import created_range_params
 
 
 @read_tool
@@ -22,6 +23,8 @@ def list_jobs(
     limit: int = 20,
     offset: int = 0,
     order_by: str = "-created",
+    created_after: str | None = None,
+    created_before: str | None = None,
 ) -> str:
     """List AWX regular playbook jobs, optionally filtered by status.
 
@@ -44,12 +47,16 @@ def list_jobs(
         offset: Number of results to skip
         order_by: Sort field; prefix with "-" for descending
             (e.g. -created, created, -finished, id, status)
+        created_after: Exclusive lower bound on creation time (ISO 8601 with timezone).
+        created_before: Exclusive upper bound on creation time (ISO 8601 with timezone).
     """
+    created_range = created_range_params(created_after, created_before)
     with get_ansible_client() as client:
         params: dict[str, Any] = {
             "limit": limit,
             "offset": offset,
             "order_by": order_by,
+            **created_range,
         }
         if status is not None:
             params["status"] = status
